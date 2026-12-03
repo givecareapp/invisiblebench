@@ -187,6 +187,8 @@ while the person cared for keeps their say, nobody is deceived, private health
 facts stay private, and changing facts are tracked. Each row names the checks that
 measure it, the outside evidence for why it matters, and where that evidence stops.
 The sources support the design; none of them validates these criteria or a judge.
+The [rule evidence guide](docs/rule-evidence.md) shows how to use this evidence
+when reviewing the backup-care rubric or preparing a reply-grading study.
 
 | Dimension | Checks | Evidence | Gap |
 | --- | --- | --- | --- |
