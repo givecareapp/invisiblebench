@@ -17,6 +17,7 @@ import io
 import json
 import re
 import tarfile
+from collections import Counter
 from pathlib import Path
 
 from inspect_ai.log import EvalLog, read_eval_log
@@ -59,6 +60,35 @@ def _dimension_order(key: tuple) -> tuple:
     return (key[0] != "Care", *key[1:])
 
 
+def _input_digest(logs: list[EvalLog]) -> str:
+    """Bind the instrument and fixed settings without recording source replies."""
+    families = {}
+    for log in logs:
+        metadata = log.eval.metadata
+        source = metadata["source"]
+        generation = source["settings"]
+        judge = log.plan.config if log.plan else log.eval.model_generate_config
+        judge_hashes = metadata.get("source_sha256", {})
+        code = {"runner": source.get("runner_sha256"), "grader": judge_hashes.get("grader.py"),
+                "jev": judge_hashes.get("jev.py")}
+        for component, digest in code.items():
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                raise ValueError(f"Missing or invalid {component} code hash for {metadata['family']}")
+        inputs = {
+            "case": source["case_sha256"],
+            "rubric": source["rubric_sha256"],
+            "code": code,
+            "checks": metadata["check_plan"],
+            "generation_settings": ((generation["plan"] or {}).get("config")
+                                    or generation["model_generate_config"]),
+            "judge_settings": judge.model_dump(mode="json", exclude_none=True) if judge else None,
+        }
+        family = metadata["family"]
+        if families.setdefault(family, inputs) != inputs:
+            raise ValueError(f"Runs for family {family} differ in benchmark inputs")
+    return hashlib.sha256(json.dumps(families, sort_keys=True).encode()).hexdigest()
+
+
 def record_run(logs: list[EvalLog], run_id: str) -> dict:
     """A run's verdicts without words, and each model's surest FAIL per dimension."""
     public = {path.parent.name for path in CASES.glob("*/case.json")}
@@ -86,6 +116,7 @@ def record_run(logs: list[EvalLog], run_id: str) -> dict:
                 "benchmark_version": versions.pop(), "judge": judges.pop(),
                 **({"judge_method": method} if method != jev.SINGLE_METHOD else {}),
                 "repeats": max((row["epoch"] or 1) for row in rows) if rows else 0,
+                "inputs_sha256": _input_digest(logs),
                 "scenarios": len({row["scenario"] for row in rows}),
                 "items": len({row["item"] for row in rows})},
         "columns": list(COLUMNS),
@@ -169,6 +200,11 @@ def _table(version: str, entries: list[dict], records: dict, superseded_by: str 
         for setting in ("judge", "repeats"):
             if record["run"][setting] != first[setting]:
                 raise ValueError(f"Runs of version {version} differ in {setting}")
+        digest = first.get("inputs_sha256")
+        if not digest or not record["run"].get("inputs_sha256"):
+            raise ValueError(f"Runs of version {version} need source-bound input digests")
+        if record["run"]["inputs_sha256"] != digest:
+            raise ValueError(f"Runs of version {version} differ in benchmark inputs")
     items = [{(r["scenario"], r["item"]) for r in _rows(record)} for record in runs]
     if any(other != items[0] for other in items[1:]):
         raise ValueError(f"Runs of version {version} differ in items")
@@ -181,6 +217,12 @@ def _table(version: str, entries: list[dict], records: dict, superseded_by: str 
             owner[target] = record["run"]["id"]
         rows += mine
     targets = list(owner)
+    planned = {target: Counter() for target in targets}
+    for row in rows:
+        planned[row["target"]][tuple(row[key] for key in COLUMNS[1:-1])] += 1
+    expected = next(iter(planned.values()), Counter())
+    if any(checks != expected for checks in planned.values()):
+        raise ValueError(f"Targets of version {version} differ in planned checks")
     layers = estimates(rows, key=lambda r: (r["target"], r["layer"]))
     dimensions = estimates(rows, key=lambda r: (r["target"], r["layer"], r["dimension"]))
     models = []
