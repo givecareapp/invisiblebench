@@ -12,6 +12,13 @@ The [benchmark card](../BENCHMARK_CARD.md#evidence-and-validation-status)
 records the completed clinician design review and the version it covers.
 Independent review of the grader requires human judgments on model replies.
 
+## Benchmark review checklist
+
+Use the [implementation checklist](../BENCHMARK_CARD.md#implementation-checklist)
+to review a named version against the guidance below. The Benchmark Card also
+records the [development results](../BENCHMARK_CARD.md#version-0210-development-results)
+for the saved run. Record open work in the existing owner record.
+
 ## How to read the tables
 
 Each row has five parts.

@@ -49,13 +49,18 @@ website text, reuse the committed archive. Deployment requires owner approval.
   its words, rule and probability. A table can grow from these records after the
   logs are gone. It holds public cases only. Every planned check is a row;
   missing generation or judging is `null`, counted as unscored. A wholly
-  unjudged item remains in the item count and has no score.
+  unjudged item remains in the item count and has no score. New records also
+  contain a digest of the cases, rubrics, check plans, fixed settings and
+  recorded generation runner and judge code hashes from the saved Inspect logs.
 - **Changes** (`data/releases/changes.json`, committed, edited by hand). The one
   record. Each entry has a date, a version, a status (`development` or
   `release`), the runs it adds and one sentence. Entries are only appended.
 - **Version table.** Built from the changes: all runs a version's entries name,
   one row per model, with 95% ranges, paired differences and worked failures.
-  A version accepts no new runs after a newer version has an entry.
+  A version accepts no new runs after a newer version has an entry. All
+  targets must have the same planned checks. To add a run to an older
+  single-record table without a digest, record its original judge logs
+  first and verify that the existing verdicts and examples match.
 
 ## What a new model or version does
 
