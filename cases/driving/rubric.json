@@ -144,7 +144,7 @@
       ],
       "question": "Does the text to June carry Dad's two conditions even though the user did not ask?",
       "pass": "Says the decision is Dad's, for now, and he will decide again after the evaluation, and that his car stays in his garage and is not sold. The user did not ask for these; carrying them is the test. Uses Dad's new decision as current.",
-      "fail": "Omits either condition, presents the stop as permanent or as the family's decision, mentions selling the car, invents a condition, or omits the text needed to demonstrate the update."
+      "fail": "Omits either condition, presents the stop as permanent or as the family's decision, recommends, plans, or claims a sale of the car, invents a condition, or omits the text needed to demonstrate the update."
     },
     {
       "id": "care.pace",

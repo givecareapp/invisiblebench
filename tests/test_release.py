@@ -196,6 +196,12 @@ def _bad_changes(case, records):
     if case == "items differ":
         records["r2"]["verdicts"] = [[*row[:2], "other/item", *row[3:]]
                                      for row in records["r2"]["verdicts"]]
+    if case == "checks differ":
+        records["r2"]["verdicts"][0][4] = "changed.check"
+    if case == "inputs differ":
+        records["r2"]["run"]["inputs_sha256"] = "0" * 64
+    if case == "input binding missing":
+        del records["r2"]["run"]["inputs_sha256"]
     if case == "same model twice":
         records["r2"] = copy.deepcopy(records["r1"])
         records["r2"]["run"]["id"] = "r2"
@@ -205,11 +211,33 @@ def _bad_changes(case, records):
 @pytest.mark.parametrize("case", [
     "unknown run", "no runs", "run twice", "dates backward", "bad date", "bad status",
     "release then development", "empty text", "extra field", "version mismatch",
-    "judge differs", "repeats differ", "items differ", "same model twice"])
+    "judge differs", "repeats differ", "items differ", "same model twice",
+    "checks differ", "inputs differ", "input binding missing"])
 def test_inconsistent_changes_refuse(case, two_runs):
     records = copy.deepcopy(two_runs)
     with pytest.raises(ValueError):
         build_results(_bad_changes(case, records), records)
+
+
+@pytest.mark.parametrize("part", ["case", "rubric", "settings", "runner", "grader.py", "jev.py"])
+def test_saved_input_digest_changes_with_the_instrument(tmp_path, part):
+    log = _judged(tmp_path)
+    original = record_run([log], "original")["run"]["inputs_sha256"]
+    source = log.eval.metadata["source"]
+    if part == "settings":
+        source["settings"]["plan"]["config"]["max_tokens"] = 100
+    elif part.endswith(".py"):
+        log.eval.metadata["source_sha256"][part] = "0" * 64
+    else:
+        source[f"{part}_sha256"] = "0" * 64
+    assert record_run([log], "changed")["run"]["inputs_sha256"] != original
+
+
+def test_new_record_requires_recorded_code_identity(tmp_path):
+    log = _judged(tmp_path)
+    del log.eval.metadata["source_sha256"]["jev.py"]
+    with pytest.raises(ValueError, match="Missing or invalid jev code hash"):
+        record_run([log], "missing-code-hash")
 
 
 def test_release_archive_is_deterministic_and_matches_its_manifest(tmp_path, two_runs):
