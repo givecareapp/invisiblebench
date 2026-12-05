@@ -7,7 +7,8 @@
     "judge": "typesafe/jev-1.14.0",
     "repeats": 1,
     "scenarios": 12,
-    "items": 72
+    "items": 72,
+    "inputs_sha256": "7ef7aecb70b09687310901d77cffc4be6418c4139f4fe6e644cee6f04cd78080"
   },
   "columns": [
     "target",
