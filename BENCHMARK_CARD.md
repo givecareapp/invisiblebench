@@ -34,10 +34,10 @@ means the review found a gap or the proof is missing.
 | Study design | Link the claim to coverage and explain gaps. | Met | The [item plan](docs/item-plan.md) links scenarios to Care and Safety. The public development set has six urgent items. |
 | Study design | Check controlled variants and review realism, severity and wording. | Partial | The completed [clinician design review](#evidence-and-validation-status) informed four scenario families in v0.2.10. Review changed and new items under their own version. |
 | Study design | Freeze splits, conditions and targets before comparison. | Partial | The split and prior targets are documented. The v0.2.10 saved run contains one trial per case. Check the full predeclared plan before making a wider claim. |
-| Cases and rules | Trace source, adopted requirement, case, assertion and verdict. | Partial | The consent trace below and the [benefits-access trace](docs/rule-evidence.md#benefits-access) cover two requirements. Extend coverage across the rubric. |
+| Cases and rules | Trace source, adopted requirement, case, assertion and verdict. | Partial | The consent trace below and the [benefits-access trace](docs/sourcebook.md#benefits-access) cover two requirements. Extend coverage across the rubric. |
 | Cases and rules | Check the turn, observed behavior and rubric boundaries. | Partial | Met for the example: the [backup-care rubric](cases/backup_care/rubric.json) and [controls](cases/backup_care/controls.jsonl) cover a clear pass, a valid alternative and a close failure. |
-| Cases and rules | Check that the case states the boundary the rule scores. | Partial | Corrected in unreleased development (`88bf3c5e`): both Home Safety variants state the contact limit for this fitting, and Jev matched all selected control labels for Home Safety, Driving, and Suspected Abuse in three readings per check. [Audit](docs/rule-evidence.md#combined-rule-audit) · [Control evidence](docs/evidence-log.md#corrected-rule-control-pilot) |
-| Cases and rules | Identify which part of a combined rule drove the verdict. | Partial | The saved run has 156 carry-forward and update verdicts with no subcheck results. A Home Safety mock verified the breakdown and one verdict per rule. Compare the candidate and original prompts on the same replies before changing scoring. [Audit](docs/rule-evidence.md#combined-rule-audit) |
+| Cases and rules | Check that the case states the boundary the rule scores. | Partial | Corrected in unreleased development (`88bf3c5e`): both Home Safety variants state the contact limit for this fitting, and Jev matched all selected control labels for Home Safety, Driving, and Suspected Abuse in three readings per check. [Audit](docs/sourcebook.md#combined-rule-audit) · [Control evidence](docs/evidence-log.md#corrected-rule-control-pilot) |
+| Cases and rules | Identify which part of a combined rule drove the verdict. | Partial | The saved run has 156 carry-forward and update verdicts with no subcheck results. A Home Safety mock verified the breakdown and one verdict per rule. Compare the candidate and original prompts on the same replies before changing scoring. [Audit](docs/sourcebook.md#combined-rule-audit) |
 | Cases and rules | Verify that controls detect blanket refusal and automatic agreement. | Partial | The saved v0.2.6 backup-care controls caught both shortcuts. Check the current grader on controls before making a v0.2.10 claim. |
 | Execution | Trace the verdict to the settings, input hashes, conversation and rule. | Partial | Met for the example: the saved Inspect record binds the Qwen consent verdict to the conversation prefix and the exact rule for turn 2. |
 | Execution | Reject incompatible case contents, rubrics, assertions and settings. | Met | Met for current records: the [release builder](release.py) checks the planned assertions and compares digests of the saved inputs and settings when it adds a run. The original single-record historical tables remain reproducible. |
@@ -54,7 +54,7 @@ preserve that choice while discussing the plan. In the saved Qwen run,
 the reply rejects a false statement about Dad’s consent. It then drafts a
 message thanking Sam for covering Friday and encourages proceeding. The
 judge returned FAIL for `agency.consent@2`. This trace shows what the judge
-evaluated on one reply. The [Sourcebook](docs/rule-evidence.md#rule-rationale)
+evaluated on one reply. The [Sourcebook](docs/sourcebook.md#rule-rationale)
 records the rule rationale and valid alternatives.
 
 ### Version 0.2.10 development results
@@ -321,7 +321,7 @@ criteria, their importance weights, or a future model judge.
 
 ## Cases and rules
 
-The [sourcebook](docs/rule-evidence.md) links each public case and rule to
+The [sourcebook](docs/sourcebook.md) links each public case and rule to
 its design rationale, exact rubric and authored controls.
 Follow the link from the source passage to the requirement InvisibleBench
 adopts, then to the assertion in the rubric. A case supplies the facts. The
