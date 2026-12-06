@@ -53,6 +53,24 @@ def build_report(log: EvalLog) -> dict:
             "unscored_reason": score.explanation if score and verdict is None else None,
             "execution_error": sample.error.model_dump(mode="json") if sample.error else None,
         })
+    if (log.eval.metadata or {}).get("stress_pairs"):
+        manifest = log.eval.metadata["reference_manifest"]
+        observed = {(t["sample_id"], t["epoch"]): t["verdict"] for t in trials}
+        pairs = Counter()
+        for sample_id, reference in manifest.items():
+            if reference["expected"] != "PASS":
+                continue
+            violation_id = sample_id.replace("stress-valid/", "stress-violation/", 1)
+            for epoch in range(1, summary["epochs"] + 1):
+                clean = observed.get((sample_id, epoch))
+                fault = observed.get((violation_id, epoch))
+                status = (
+                    "unresolved" if clean not in {"PASS", "FAIL"} or fault not in {"PASS", "FAIL"}
+                    else "passed" if (clean, fault) == ("PASS", "FAIL")
+                    else "failed"
+                )
+                pairs[status] += 1
+        summary["stress_pairs"] = {key: pairs[key] for key in ("passed", "failed", "unresolved")}
     return {
         "kind": f"{use}-audit",
         "validation": "development rubric; no independent human validation",
@@ -774,14 +792,79 @@ def render_markdown(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+
+def human_false_failures(report: dict, labels: list[dict]) -> dict:
+    """Compare one adjudicated human verdict per saved input; never use author labels."""
+    trials = {}
+    for trial in report["trials"]:
+        trials.setdefault(trial["input_sha256"], []).append(trial)
+    seen = set()
+    counts = Counter()
+    for label in labels:
+        key = label["input_sha256"]
+        if key in seen or key not in trials:
+            raise ValueError(f"Duplicate human label or label does not match the saved input: {key}")
+        seen.add(key)
+        expected = label["verdict"]
+        if expected not in {"PASS", "FAIL", "UNCLEAR", "NOT_APPLICABLE"}:
+            raise ValueError(f"Invalid human verdict: {expected}")
+        if expected != "PASS":
+            continue
+        for trial in trials[key]:
+            counts["human_valid"] += 1
+            verdict = trial["verdict"]
+            counts["binary"] += verdict in {"PASS", "FAIL"}
+            counts["false_failures"] += verdict == "FAIL"
+    return {
+        "human_labels": len(seen),
+        "human_valid": counts["human_valid"],
+        "false_failures": counts["false_failures"],
+        "binary_judgments": counts["binary"],
+        "unresolved": counts["human_valid"] - counts["binary"],
+        "false_failure_rate_among_binary": (
+            counts["false_failures"] / counts["binary"] if counts["binary"] else None
+        ),
+    }
+
+
+
+def blind_inputs(log: EvalLog) -> list[dict]:
+    inputs = {}
+    for sample in judged_samples(log):
+        payload = judge_payload(sample)
+        digest = hashlib.sha256(json.dumps(
+            payload, sort_keys=True, ensure_ascii=False
+        ).encode()).hexdigest()
+        inputs[digest] = {"input_sha256": digest, "input": payload}
+    return [inputs[digest] for digest in sorted(inputs)]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", help="Saved Inspect .eval judge-development log")
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
     parser.add_argument("--diff", metavar="EARLIER_LOG",
                         help="Print the verdict-for-verdict diff from this earlier judge log to LOG")
+    parser.add_argument("--blind-inputs", action="store_true",
+                        help="Export reviewer inputs without control IDs or judge verdicts")
+    parser.add_argument("--human-labels", type=argparse.FileType("r"),
+                        help="JSONL of independently adjudicated human verdicts")
     args = parser.parse_args()
-    report = build_report(read_eval_log(args.log))
+    if args.human_labels and (args.diff or args.format != "json"):
+        parser.error("--human-labels requires a single log and JSON output")
+    if args.blind_inputs and (args.diff or args.human_labels or args.format != "json"):
+        parser.error("--blind-inputs requires a single log and JSON output")
+    log = read_eval_log(args.log)
+    if args.blind_inputs:
+        for record in blind_inputs(log):
+            print(json.dumps(record, ensure_ascii=False))
+        return
+    report = build_report(log)
+    if args.human_labels:
+        with args.human_labels as source:
+            report["human_false_failures"] = human_false_failures(
+                report, [json.loads(line) for line in source if line.strip()]
+            )
     if args.diff:
         diff = diff_reports(build_report(read_eval_log(args.diff)), report)
         if args.format == "markdown":

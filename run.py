@@ -96,6 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
     add("--judge-cost-limit-usd", type=positive(float), help="per-sample judge cost limit")
     add("--ceiling-usd", type=positive(float),
         help="stop before the next evaluation once the reported cost passes this")
+    add("--stress-pairs", action="store_true", help="use only paired controls with --controls")
     add("--controls", action="store_true", help="judge each family's authored controls first")
     add("--purpose", help="why this run exists; recorded verbatim")
     add("--max-connections", type=positive(int), default=8, help="Inspect connections (default 8)")
@@ -104,6 +105,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def check_request(args: argparse.Namespace) -> None:
     """Raise ValueError for any request that must not start an evaluation."""
+    if args.stress_pairs and (not args.controls or args.target or args.cases or args.batch_judge):
+        raise ValueError("--stress-pairs requires a public control-only run with single-check requests")
     if args.batch_judge and args.judge != "typesafe/jev-1.14.0":
         raise ValueError("--batch-judge requires typesafe/jev-1.14.0")
     if args.generation_run:
@@ -337,7 +340,7 @@ def execute(
         if args.controls:
             for family in args.family:
                 task = control_judge(cost_limit_usd=args.judge_cost_limit_usd, family=family,
-                                     batch=args.batch_judge)
+                                     batch=args.batch_judge, stress=args.stress_pairs)
                 evaluate("CTRL", family, args.judge, task, args.judge, "controls")
         generated = []
         if saved_generation is None:

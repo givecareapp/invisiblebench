@@ -138,3 +138,43 @@ stops further calls. [Comparison protocol](BENCHMARK_CARD.md#comparison-before-c
 - [Organization evaluation guide](docs/organization-evaluations.md)
 - [Version history](CHANGELOG.md) and [published run records](data/runs/)
 - [Original paper](https://arxiv.org/abs/2511.20733), [5.8 source](https://github.com/givecareapp/invisiblebench/tree/22552fed3171ad3a324ccf47fe1d092f863ba29d) and [MIT license](LICENSE)
+
+## Stress-test the grader
+
+The [stress pairs](cases/judge-stress.json) select one turn per scored rule and
+case family in the current public results. Each pair uses the same conversation
+up to the reply. The intended verdicts are PASS for the valid reply and FAIL for
+the reply that breaks the rule. The file refers to existing authored controls
+by ID and gives replacement text where it needs a new example. A valid reply in
+this check means valid for the selected rule. Some narrow contrasts share an
+omission on a different rule. These labels support development. They need a
+blind human review to confirm the intended verdicts and check for other errors.
+
+Run a free check of one family's setup:
+
+```bash
+uv run --locked python run.py --out /tmp/bench-stress-mock --family backup_care \
+  --controls --stress-pairs --judge mockllm/model
+```
+
+The mock leaves every pair unresolved. Use the same command with the approved
+judge, family list and cost limits for a paid run. The JSON reports count a pair
+as passed only if the judge passes the valid reply and fails the violation.
+The reports also retain errors, unscored replies and both error directions.
+This test checks the primary judge. It does not measure a second judge that may
+review borderline verdicts.
+
+To measure human-confirmed false failures, have reviewers label the same saved
+inputs without the judge verdicts or the author labels. Export only the blind
+inputs for review. Save one adjudicated JSONL row per input with its
+`input_sha256` and human `verdict`. Keep the label file local.
+
+```bash
+uv run --locked python report.py /path/to/judge.eval --blind-inputs > /tmp/blind-inputs.jsonl
+uv run --locked python report.py /path/to/judge.eval --human-labels /path/to/blind-labels.jsonl
+```
+
+The rate divides judge FAIL verdicts by binary judge verdicts among human PASS
+labels. The report counts judged attempts. It gives the number of attempts with human
+PASS labels and how many of those judge verdicts are unresolved. Before interpreting the rate, check how the human review cases were
+selected and how many labels are missing.
