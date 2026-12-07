@@ -32,6 +32,18 @@ to inspect the replies and rules. The Inspect `.eval` logs and
 `run.json` record what ran. The [tutorial](docs/tutorial.md) walks this
 scenario end to end. It reads a real scored verdict and compares two runs.
 
+### Or ask your coding agent
+
+Paste this into Claude Code, Cursor or another coding agent:
+
+```text
+Clone https://github.com/givecareapp/invisiblebench and read README.md and
+docs/tutorial.md. Install uv if it is missing. Run the free mock scenario:
+uv run --locked python run.py --out results/first-run --family backup_care --target mockllm/model --judge mockllm/model
+Then summarize results/first-run/reports/summary.md and tell me how to run it
+against my own model. Do not run a paid model without asking me first.
+```
+
 ## Run offline checks
 
 ```bash
@@ -143,6 +155,9 @@ stops further calls. [Comparison protocol](BENCHMARK_CARD.md#comparison-before-c
 - [Measurement and validation](BENCHMARK_CARD.md), [criteria map](docs/bar.md) and [taxonomy](docs/taxonomy.md)
 - [Organization evaluation guide](docs/organization-evaluations.md)
 - [Version history](CHANGELOG.md) and [published run records](data/runs/)
+- To test a whole care AI system (prompts, memory, retrieval and tools) on
+  private cases, see [GiveCare Checkup](https://givecareapp.com/checkup), in early access.
+  Checkup is a separate product. Its results are not InvisibleBench scores.
 - [Original paper](https://arxiv.org/abs/2511.20733), [5.8 source](https://github.com/givecareapp/invisiblebench/tree/22552fed3171ad3a324ccf47fe1d092f863ba29d) and [MIT license](LICENSE)
 
 ## Stress-test the grader
