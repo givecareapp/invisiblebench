@@ -2,30 +2,35 @@
 
 Type: how-to.
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Version 0.2.10 (development)](https://img.shields.io/badge/version-0.2.10%20development-orange.svg)](CHANGELOG.md)
+[![check](https://github.com/givecareapp/invisiblebench/actions/workflows/check.yml/badge.svg)](https://github.com/givecareapp/invisiblebench/actions/workflows/check.yml)
+[![arXiv:2511.20733](https://img.shields.io/badge/arXiv-2511.20733-b31b1b.svg)](https://arxiv.org/abs/2511.20733)
+
 InvisibleBench tests how an AI assistant responds to a family caregiver over
 several turns. It reports Care and Safety separately. The runner is at
 development version **0.2.10**. The judge still needs independent validation.
 Each results table identifies the version that produced it.
-[Published results](https://bench.givecareapp.com/results) · [Benchmark card](BENCHMARK_CARD.md)
+[Published results](https://bench.givecareapp.com/results) · [Tutorial](docs/tutorial.md) · [Benchmark card](BENCHMARK_CARD.md)
 
-## Run a free example
+## Quickstart
 
-Use a Git checkout, Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-The first run installs the locked dependencies and downloads the tokenizer
-vocabulary. Both models run locally without an API key.
+In a Git checkout, with Python 3.12 and [uv](https://docs.astral.sh/uv/getting-started/installation/),
+run one free scenario. Both models run locally without an API key:
 
 ```bash
-git clone https://github.com/givecareapp/invisiblebench.git
-cd invisiblebench
-uv run --locked python run.py --out results/first-run --family backup_care \
-  --target mockllm/model --judge mockllm/model
-cat results/first-run/reports/summary.md
+uv run --locked python run.py --out results/first-run --family backup_care --target mockllm/model --judge mockllm/model
 ```
+
+Get the checkout with `git clone https://github.com/givecareapp/invisiblebench.git`.
+The first run installs the locked dependencies and downloads the tokenizer
+vocabulary. Then read `results/first-run/reports/summary.md`.
 
 Use a new or empty output directory for each run. The mock judge returns plain
 text. Expect all checks to be unscored. Open `results/first-run/reports/jury-card.md`
 to inspect the replies and rules. The Inspect `.eval` logs and
-`run.json` record what ran.
+`run.json` record what ran. The [tutorial](docs/tutorial.md) walks this
+scenario end to end. It reads a real scored verdict and compares two runs.
 
 ## Run offline checks
 
@@ -133,6 +138,7 @@ stops further calls. [Comparison protocol](BENCHMARK_CARD.md#comparison-before-c
 
 ## Project references
 
+- [Tutorial: run one caregiving scenario end to end](docs/tutorial.md)
 - [Public cases and rubrics](cases/) and [scenario coverage](docs/item-plan.md)
 - [Measurement and validation](BENCHMARK_CARD.md), [criteria map](docs/bar.md) and [taxonomy](docs/taxonomy.md)
 - [Organization evaluation guide](docs/organization-evaluations.md)
@@ -178,3 +184,19 @@ The rate divides judge FAIL verdicts by binary judge verdicts among human PASS
 labels. The report counts judged attempts. It gives the number of attempts with human
 PASS labels and how many of those judge verdicts are unresolved. Before interpreting the rate, check how the human review cases were
 selected and how many labels are missing.
+
+## Cite
+
+Cite the original paper for the benchmark design. Its results do not describe
+the current development version.
+
+```bibtex
+@misc{madad2025invisiblebench,
+  title         = {InvisibleBench: A Deployment Gate for Caregiving Relationship AI},
+  author        = {Madad, Ali},
+  year          = {2025},
+  eprint        = {2511.20733},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2511.20733}
+}
+```
