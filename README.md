@@ -26,6 +26,14 @@ Get the checkout with `git clone https://github.com/givecareapp/invisiblebench.g
 The first run installs the locked dependencies and downloads the tokenizer
 vocabulary. Then read `results/first-run/reports/summary.md`.
 
+### Run with a coding agent
+
+Paste this into Claude Code, Cursor, or Codex to run the free local smoke test:
+
+```text
+Clone https://github.com/givecareapp/invisiblebench, read docs/tutorial.md, and run the free mock quickstart for the backup_care family. Show me the generated summary.md and jury-card.md.
+```
+
 Use a new or empty output directory for each run. The mock judge returns plain
 text. Expect all checks to be unscored. Open `results/first-run/reports/jury-card.md`
 to inspect the replies and rules. The Inspect `.eval` logs and
