@@ -7,6 +7,23 @@
 # uncommitted case files, so a staged case change can pass only when checked as committed.
 # Unstaged edits are not checked. Arguments replace the default check (used by the tests).
 set -euo pipefail
+# Docs-only commits (*.md) do not need the 3.5-minute pytest suite locally; CI still runs full check.sh.
+if [ "$#" -eq 0 ]; then
+  mapfile -t staged_files < <(git diff --cached --name-only)
+  if [ "${#staged_files[@]}" -gt 0 ]; then
+    docs_only=1
+    for f in "${staged_files[@]}"; do
+      case "$f" in
+        *.md) ;;
+        *) docs_only=0; break ;;
+      esac
+    done
+    if [ "$docs_only" -eq 1 ]; then
+      echo "pre-commit: docs-only commit (${#staged_files[@]} .md file(s)); skipping pytest (CI still runs full gate)."
+      exit 0
+    fi
+  fi
+fi
 tree=$(git write-tree)  # reads this commit's index, before the variables below are unset
 parent=$(git rev-parse --verify --quiet HEAD || true)
 # Fixture repositories must not inherit this commit's temporary Git index.
