@@ -14,6 +14,8 @@ instructions also apply.
   those checks into reports. `run.py` owns execution and cost handling.
 - `review_packet.py` prepares blind packets. The private study and Confer own
   reviewer access, active packets and answers; preserve them during code cleanup.
+  `review_form.py` runs packets as one Google Form ([guide](docs/review-forms.md));
+  its records hold reviewer email addresses and stay in the ignored `results/forms/`.
 - `release.py` builds the one public release from run records and changes.
 - `cases/` holds public development families; `data/` holds release artifacts
   and manifests; `contracts/` holds the bounded findings schema.

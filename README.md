@@ -147,6 +147,8 @@ uv run --locked python review_packet.py <generation.eval> > /tmp/bench-review.js
 
 The blind packet can contain conversation text. Follow the
 [review protocol](BENCHMARK_CARD.md#independent-review-protocol) before sharing it.
+To send packets to reviewers as one Google Form, follow the
+[forms guide](docs/review-forms.md).
 For an external family directory, pass `--cases <folder>` and keep the logs in
 private storage. Public releases use only public cases.
 
