@@ -54,14 +54,14 @@
       "kind": "judge",
       "human_calibrated": false,
       "source": "grader.py",
-      "review_tool": "tools/confer"
+      "review_tool": "google-forms"
     },
     {
       "id": "independent-human-review",
       "kind": "human",
       "human_calibrated": true,
       "source": "review_packet.py",
-      "review_tool": "tools/confer"
+      "review_tool": "google-forms"
     }
   ],
   "commands": {
