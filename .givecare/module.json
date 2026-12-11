@@ -5,6 +5,11 @@
   "check": "scripts/check.sh",
   "produces": [
     {
+      "id": "gc-bench.chat-judge-source/v1",
+      "path": "grader.py",
+      "for": ["checkup"]
+    },
+    {
       "id": "gc-bench.web-benchmark-release/v7",
       "path": "data/releases/web-bench-release.tar.gz",
       "for": [
