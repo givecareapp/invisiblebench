@@ -12,8 +12,9 @@ instructions also apply.
   `grader.py` verifies the rubric and judges replies. `jev.py` owns the
   TypeSafe provider. `report.py` and `stats.py` turn
   those checks into reports. `run.py` owns execution and cost handling.
-- `review_packet.py` prepares blind packets. The private study and Confer own
-  reviewer access, active packets and answers; preserve them during code cleanup.
+- `review_packet.py` prepares blind packets. The private study owns reviewer
+  access, frozen packets and answers. Use Google Forms for new reviews.
+  Preserve historical review records during code cleanup.
 - `release.py` builds the one public release from run records and changes.
 - `cases/` holds public development families; `data/` holds release artifacts
   and manifests; `contracts/` holds the bounded findings schema.
